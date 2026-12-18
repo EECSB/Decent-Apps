@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Trace Runner">
+    <rect width="240" height="240" rx="46" fill="#0b0821"/>
+    <defs>
+        <linearGradient id="ice" x2="0" y2="100%"><stop offset="0%" stop-color="#ecffff"/><stop offset="42%" stop-color="#74efff"/><stop offset="100%" stop-color="#27a9ff"/></linearGradient>
+        <linearGradient id="rose" x2="0" y2="100%"><stop offset="0%" stop-color="#ffb6df"/><stop offset="42%" stop-color="#ff589f"/><stop offset="100%" stop-color="#ff226f"/></linearGradient>
+        <pattern id="lines" patternUnits="userSpaceOnUse" width="12" height="8">
+            <rect width="12" height="3" fill="#130734" opacity=".42"/>
+            <rect y="3" width="12" height="1" fill="white" opacity=".26"/>
+        </pattern>
+        <filter id="tape" color-interpolation-filters="sRGB">
+            <feGaussianBlur stdDeviation="1.65 .68"/>
+        </filter>
+        <g id="initials" transform="translate(0 43) scale(1 1.36)">
+            <g transform="translate(32 0) skewX(-14) scale(0.94 1)" stroke-linejoin="round">
+        <defs><g id="face-ice" fill-rule="evenodd"><path transform="translate(0 0)" d="M-12 0H98V23H61V100H33V23H-12Z"/></g></defs>
+        <use href="#face-ice" y="6" stroke="#100a2e" stroke-width="10" fill="#100a2e"/>
+        <use href="#face-ice" x="-5" fill="#16faff" opacity=".8"/>
+        <use href="#face-ice" x="6" fill="#ff2469" opacity=".85"/>
+        <use href="#face-ice" fill="url(#ice)"/>
+        <use href="#face-ice" fill="url(#lines)"/>
+    </g>
+            <g transform="translate(133 6) skewX(-14) scale(0.96 1)" stroke-linejoin="round">
+        <defs><g id="face-rose" fill-rule="evenodd"><path transform="translate(0 0)" d="M0 0H80L96 16V50L78 67H66L100 100H65L31 64V48H65L70 43V26L66 22H26V100H0Z"/></g></defs>
+        <use href="#face-rose" y="6" stroke="#100a2e" stroke-width="10" fill="#100a2e"/>
+        <use href="#face-rose" x="-5" fill="#16faff" opacity=".8"/>
+        <use href="#face-rose" x="6" fill="#ff2469" opacity=".85"/>
+        <use href="#face-rose" fill="url(#rose)"/>
+        <use href="#face-rose" fill="url(#lines)"/>
+    </g>
+        </g>
+        <clipPath id="steady"><path d="M0 0H240V69H0Z M0 74H240V134H0Z M0 140H240V240H0Z"/></clipPath>
+        <clipPath id="shift"><path d="M0 69H240V74H0Z M0 134H240V140H0Z"/></clipPath>
+    </defs>
+    <g filter="url(#tape)">
+        <use href="#initials" clip-path="url(#steady)"/>
+        <use href="#initials" x="9" clip-path="url(#shift)"/>
+    </g>
+</svg>

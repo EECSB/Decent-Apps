@@ -43,6 +43,127 @@
             background: linear-gradient(rgb(31, 41, 55), rgb(31, 41, 55)) padding-box, linear-gradient(90deg, rgb(56, 189, 248), rgb(99, 102, 241)) border-box;
             border-color: transparent;
         }
+        /* Section timeline: the fixed rail on the right. Built by the script at the bottom of the page
+           from the h2 of every section, so a new section shows up on it without touching this. */
+        html {
+            scroll-behavior: smooth;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+        }
+        section[id] {
+            scroll-margin-top: 2rem;
+        }
+        /* Gutters wide enough that the rail never sits on top of a card, on both sides to keep the page centred. */
+        @media (min-width: 1024px) {
+            .container {
+                /* Grows with the window: 4rem at 1024px, up to 8rem on wide screens. */
+                padding-left: clamp(4rem, 6vw, 8rem);
+                padding-right: clamp(4rem, 6vw, 8rem);
+            }
+        }
+        .section-nav {
+            position: fixed;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 40;
+        }
+        /* Below 1024px the cards reach the edge of the screen and the rail would sit on top of them. */
+        @media (max-width: 1023px) {
+            .section-nav { display: none; }
+        }
+        .section-nav ol {
+            position: relative;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        /* The rail and its fill run from the first dot's centre to the last one's. */
+        .section-nav-track,
+        .section-nav-fill {
+            position: absolute;
+            right: 5px;
+            top: 18px;
+            width: 2px;
+            border-radius: 1px;
+        }
+        .section-nav-track {
+            bottom: 18px;
+            background: rgb(55, 65, 81);
+        }
+        .section-nav-fill {
+            height: 0;
+            background: linear-gradient(to bottom, rgb(96, 165, 250), rgb(94, 234, 212));
+        }
+        .section-nav a {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            height: 36px;
+            text-decoration: none;
+        }
+        .section-nav-label {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            white-space: nowrap;
+            color: rgb(209, 213, 219);
+            background: rgba(17, 24, 39, 0.9);
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.375rem;
+            opacity: 0;
+            transform: translateX(6px);
+            transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+            pointer-events: none;
+        }
+        .section-nav-dot {
+            flex: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 9999px;
+            background: rgb(17, 24, 39);
+            border: 2px solid rgb(75, 85, 99);
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        /* Passed sections get their own colour and the one in view is filled in. Labels would cover the
+           cards, so they only show while the rail is hovered (all of them, as a table of contents) and for
+           a moment when a new section scrolls into view. */
+        .section-nav a.is-passed .section-nav-dot {
+            border-color: var(--dot);
+        }
+        .section-nav a.is-active .section-nav-dot {
+            background: var(--dot);
+            border-color: var(--dot);
+            transform: scale(1.35);
+        }
+        .section-nav.is-announcing a.is-active .section-nav-label {
+            opacity: 1;
+            transform: none;
+            color: #fff;
+        }
+        .section-nav:hover .section-nav-label {
+            opacity: 1;
+            transform: none;
+            pointer-events: auto;
+        }
+        .section-nav a:hover .section-nav-label {
+            color: #fff;
+        }
+        .section-nav a:hover .section-nav-dot,
+        .section-nav a:focus-visible .section-nav-dot {
+            transform: scale(1.35);
+            border-color: var(--dot);
+        }
+        .section-nav a:focus-visible {
+            outline: none;
+        }
+        .section-nav a:focus-visible .section-nav-label {
+            opacity: 1;
+            transform: none;
+            outline: 2px solid rgb(96, 165, 250);
+        }
     </style>
 </head>
 <body class="bg-gray-900 text-white antialiased">
@@ -58,8 +179,272 @@
         </header>
 
         <main>
+            <!-- Featured Section -->
+            <!-- Copies of cards that also stay in their own sections below. -->
+            <section id="featured">
+                <h2 class="text-3xl font-semibold mb-8 border-l-4 border-amber-400 pl-4">Featured</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+
+                    <!-- GDS Viewer -->
+                    <a href="/BlazorApps/GDSViewer/" target="_blank" rel="noopener noreferrer" class="block group">
+                        <div class="app-card gds-viewer-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700">
+                            <div class="bg-gray-700 p-4 rounded-full mb-4">
+                                <!-- Icon -->
+                                 <img src="gds viewer icon-512.png" alt="GDS Viewer Icon" class="h-10 w-10"/>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-200">GDS Viewer</h3>
+                            <p class="text-gray-400 mt-2 flex-grow">A viewer for GDSII layout files used in IC design.</p>
+                        </div>
+                    </a>
+
+                    <!-- Graph DB Viewer -->
+                    <a href="/BlazorApps/GraphDBViewer/" target="_blank" rel="noopener noreferrer" class="block group">
+                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-blue-500">
+                            <div class="bg-gray-700 p-4 rounded-full mb-4">
+                                <!-- Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 64" class="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" stroke-width="2">
+                                    <g transform="scale(1.59) translate(-16.6,-8.6)">
+                                        <g transform="rotate(-5)">
+                                            <!-- Graph edges -->
+                                            <line x1="20" y1="20" x2="40" y2="12" />
+                                            <line x1="20" y1="20" x2="30" y2="40" />
+                                            <line x1="40" y1="12" x2="60" y2="22" />
+                                            <line x1="40" y1="12" x2="50" y2="36" />
+                                            <line x1="30" y1="40" x2="50" y2="36" />
+                                            <line x1="60" y1="22" x2="50" y2="36" />
+                                            
+                                            <!-- Graph nodes -->
+                                            <circle cx="20" cy="20" r="4" fill="currentColor"/>
+                                            <circle cx="40" cy="12" r="4" fill="currentColor"/>
+                                            <circle cx="30" cy="40" r="4" fill="currentColor"/>
+                                            <circle cx="50" cy="36" r="4" fill="currentColor"/>
+                                            <circle cx="60" cy="22" r="4" fill="currentColor"/>
+                                        </g>
+
+                                        <!-- Eye -->
+                                        <g transform="translate(24,24) scale(0.7)">
+                                            <path d="M22 32c4-6 11-10 15-10s11 4 15 10c-4 6-11 10-15 10S26 38 22 32z" stroke="currentColor" fill="none"/>
+                                            <circle cx="37" cy="32" r="6" fill="currentColor"/>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-200">Graph DB Viewer</h3>
+                            <p class="text-gray-400 mt-2 flex-grow">Visualize and interact with your graph databases.</p>
+                        </div>
+                    </a>
+
+                    <!-- C# Code Diagram Generator -->
+                    <a href="https://eecs.blog/BlazorApps/CsharpCodeDiagramGenerator/" target="_blank" rel="noopener noreferrer" class="block group">
+                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-[#F25958]">
+                            <div class="bg-gray-700 p-4 rounded-full mb-4">
+                                <svg width="40" height="40" viewBox="0 0 270 270" xmlns="http://www.w3.org/2000/svg" fill="none">
+                                    <g>
+                                        <path fill-opacity="0.8" fill="#f25958" d="m0,55l90,-40l0,200l-90,40l0,-200z"/>
+                                        <path fill="#f27358" d="m90,15l90,40l0,200l-90,-40l0,-200z"/>
+                                        <path fill-opacity="0.8" fill="#f25958" d="m180,55l90,-40l0,200l-90,40l0,-200z"/>
+                                        <text font-size="90" font-weight="800" font-family="Segoe UI, Arial, sans-serif" fill="white" text-anchor="middle" dominant-baseline="middle" y="105.4" x="75.04">C#</text>
+                                        <line stroke-width="10" stroke="white" y2="165" x2="135" y1="185" x1="45"/>
+                                        <line stroke-width="10" stroke="white" y2="85" x2="210" y1="165" x1="135"/>
+                                        <line stroke-width="10" stroke="white" y2="175" x2="225" y1="165" x1="135"/>
+                                        <circle stroke-width="9" stroke="white" fill="#f25958" r="14" cy="185" cx="45"/>
+                                        <circle stroke-width="9" stroke="white" fill="#f25958" r="14" cy="175" cx="225"/>
+                                        <circle stroke-width="9" stroke="white" fill="#f25958" r="14" cy="165" cx="135"/>
+                                        <circle stroke-width="9" stroke="white" fill="#f25958" r="14" cy="85" cx="210"/>
+                                    </g>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-200">C# Code Diagram Generator</h3>
+                            <p class="text-gray-400 mt-2 flex-grow">Generate class, method and variable diagrams for your C# code. Visualize code structure easily.</p>
+                        </div>
+                    </a>
+
+                    <!-- C# Online Compiler -->
+                    <a href="/BlazorApps/CSharpOnlineCompiler/" target="_blank" rel="noopener noreferrer" class="block group">
+                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-yellow-500">
+                            <div class="bg-gray-700 p-4 rounded-full mb-4">
+                                <!-- Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="yellow" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-200">C# Online Compiler</h3>
+                            <p class="text-gray-400 mt-2 flex-grow">Compile and run C# code directly in your browser.</p>
+                        </div>
+                    </a>
+
+                    <!-- Trace Runner -->
+                    <a href="https://tracerun.io/" target="_blank" rel="noopener noreferrer" class="block group">
+                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-pink-500">
+                            <div class="bg-gray-700 p-3 rounded-full mb-4">
+                                <!-- Icon -->
+                                <img src="trace runner favicon.svg" alt="Trace Runner Icon" class="h-12 w-12 rounded-lg"/>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-200">Trace Runner</h3>
+                            <p class="text-gray-400 mt-2 flex-grow">An arcade driving game in the style of an 80s synthwave music video. Race down an endless neon highway, the traces of a PCB or inside a silicon chip, alone or in multiplayer.</p>
+                        </div>
+                    </a>
+
+                </div>
+            </section>
+
+            <!-- Apps Section -->
+            <section id="apps" class="mt-20">
+                <h2 class="text-3xl font-semibold mb-8 border-l-4 border-green-400 pl-4">Apps</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                    
+                    <!-- GDS Viewer -->
+                    <a href="/BlazorApps/GDSViewer/" target="_blank" rel="noopener noreferrer" class="block group">
+                        <div class="app-card gds-viewer-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700">
+                            <div class="bg-gray-700 p-4 rounded-full mb-4">
+                                <!-- Icon -->
+                                 <img src="gds viewer icon-512.png" alt="GDS Viewer Icon" class="h-10 w-10"/>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-200">GDS Viewer</h3>
+                            <p class="text-gray-400 mt-2 flex-grow">A viewer for GDSII layout files used in IC design.</p>
+                        </div>
+                    </a>
+
+                    <!-- Graph DB Viewer -->
+                    <a href="/BlazorApps/GraphDBViewer/" target="_blank" rel="noopener noreferrer" class="block group">
+                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-blue-500">
+                            <div class="bg-gray-700 p-4 rounded-full mb-4">
+                                <!-- Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 64" class="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" stroke-width="2">
+                                    <g transform="scale(1.59) translate(-16.6,-8.6)">
+                                        <g transform="rotate(-5)">
+                                            <!-- Graph edges -->
+                                            <line x1="20" y1="20" x2="40" y2="12" />
+                                            <line x1="20" y1="20" x2="30" y2="40" />
+                                            <line x1="40" y1="12" x2="60" y2="22" />
+                                            <line x1="40" y1="12" x2="50" y2="36" />
+                                            <line x1="30" y1="40" x2="50" y2="36" />
+                                            <line x1="60" y1="22" x2="50" y2="36" />
+                                            
+                                            <!-- Graph nodes -->
+                                            <circle cx="20" cy="20" r="4" fill="currentColor"/>
+                                            <circle cx="40" cy="12" r="4" fill="currentColor"/>
+                                            <circle cx="30" cy="40" r="4" fill="currentColor"/>
+                                            <circle cx="50" cy="36" r="4" fill="currentColor"/>
+                                            <circle cx="60" cy="22" r="4" fill="currentColor"/>
+                                        </g>
+
+                                        <!-- Eye -->
+                                        <g transform="translate(24,24) scale(0.7)">
+                                            <path d="M22 32c4-6 11-10 15-10s11 4 15 10c-4 6-11 10-15 10S26 38 22 32z" stroke="currentColor" fill="none"/>
+                                            <circle cx="37" cy="32" r="6" fill="currentColor"/>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-200">Graph DB Viewer</h3>
+                            <p class="text-gray-400 mt-2 flex-grow">Visualize and interact with your graph databases.</p>
+                        </div>
+                    </a>
+					
+                    <!-- C# Code Diagram Generator -->
+                    <a href="https://eecs.blog/BlazorApps/CsharpCodeDiagramGenerator/" target="_blank" rel="noopener noreferrer" class="block group">
+                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-[#F25958]">
+                            <div class="bg-gray-700 p-4 rounded-full mb-4">
+                                <svg width="40" height="40" viewBox="0 0 270 270" xmlns="http://www.w3.org/2000/svg" fill="none">
+                                    <g>
+                                        <path id="svg_1" fill-opacity="0.8" fill="#f25958" d="m0,55l90,-40l0,200l-90,40l0,-200z"/>
+                                        <path id="svg_2" fill="#f27358" d="m90,15l90,40l0,200l-90,-40l0,-200z"/>
+                                        <path id="svg_3" fill-opacity="0.8" fill="#f25958" d="m180,55l90,-40l0,200l-90,40l0,-200z"/>
+                                        <text id="svg_4" font-size="90" font-weight="800" font-family="Segoe UI, Arial, sans-serif" fill="white" text-anchor="middle" dominant-baseline="middle" y="105.4" x="75.04">C#</text>
+                                        <line id="svg_5" stroke-width="10" stroke="white" y2="165" x2="135" y1="185" x1="45"/>
+                                        <line id="svg_6" stroke-width="10" stroke="white" y2="85" x2="210" y1="165" x1="135"/>
+                                        <line id="svg_7" stroke-width="10" stroke="white" y2="175" x2="225" y1="165" x1="135"/>
+                                        <circle id="svg_8" stroke-width="9" stroke="white" fill="#f25958" r="14" cy="185" cx="45"/>
+                                        <circle id="svg_9" stroke-width="9" stroke="white" fill="#f25958" r="14" cy="175" cx="225"/>
+                                        <circle id="svg_10" stroke-width="9" stroke="white" fill="#f25958" r="14" cy="165" cx="135"/>
+                                        <circle id="svg_11" stroke-width="9" stroke="white" fill="#f25958" r="14" cy="85" cx="210"/>
+                                    </g>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-200">C# Code Diagram Generator</h3>
+                            <p class="text-gray-400 mt-2 flex-grow">Generate class, method and variable diagrams for your C# code. Visualize code structure easily.</p>
+                        </div>
+                    </a>
+
+                    <!-- Image Compare -->
+                    <a href="https://eecs.blog/BlazorApps/ImageCompare/" target="_blank" rel="noopener noreferrer" class="block group">
+                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-[#c8b560]">
+                            <div class="bg-gray-700 p-4 rounded-full mb-4">
+                                <svg width="40" height="40" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Image compare icon">
+                                    <defs>
+                                        <clipPath id="leftHalf"><rect x="0" y="0" width="24" height="48" rx="6"/></clipPath>
+                                        <clipPath id="rightHalf"><rect x="24" y="0" width="24" height="48" rx="6"/></clipPath>
+                                    </defs>
+                                    <!-- dark background for contrast -->
+                                    <rect x="0" y="0" width="48" height="48" rx="8" fill="#111827"/>
+
+                                    <!-- left image (teal) -->
+                                    <g clip-path="url(#leftHalf)">
+                                        <rect x="4" y="6" width="20" height="36" rx="4" fill="#38BDF8"/>
+                                        <path d="M8 30 L14 18 L20 30 Z" fill="white"/>
+                                        <circle cx="18" cy="12" r="2.5" fill="white"/>
+                                    </g>
+
+                                    <!-- right image (accent) -->
+                                    <g clip-path="url(#rightHalf)">
+                                        <rect x="24" y="6" width="20" height="36" rx="4" fill="#F25958"/>
+                                        <path d="M28 30 L34 18 L40 30 Z" fill="white"/>
+                                        <circle cx="38" cy="12" r="2.5" fill="white"/>
+                                    </g>
+
+                                    <!-- divider / slider -->
+                                    <rect x="22" y="6" width="4" height="36" rx="2" fill="white"/>
+                                    <circle cx="24" cy="24" r="3" fill="#111827" stroke="white" stroke-width="0.6"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-200">Image Compare</h3>
+                            <p class="text-gray-400 mt-2 flex-grow">Compare images side-by-side with adjustable opacity and zoom features.</p>
+                        </div>
+                    </a>
+
+                    <!-- Mesh Optimizer -->
+                    <a href="/BlazorApps/MeshOptimizer/" target="_blank" rel="noopener noreferrer" class="block group">
+                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-blue-300">
+                            <div class="bg-gray-700 p-4 rounded-full mb-4">
+                                <!-- Icon -->
+                                <img src="meshoptimizer logo transparent.png" alt="Mesh Optimizer Icon" style="width: 40px;"/>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-200">3D Mesh Optimizer</h3>
+                            <p class="text-gray-400 mt-2 flex-grow">Simplify 3D geometries of .obj files.</p>
+                        </div>
+                    </a>
+
+                    <!-- MealMap -->
+                    <a href="https://eecs.blog/BlazorApps/MealMap/" target="_blank" rel="noopener noreferrer" class="block group">
+                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-amber-500">
+                            <div class="bg-gray-700 p-4 rounded-full mb-4">
+                                <!-- Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" class="h-10 w-10">
+                                    <defs>
+                                        <linearGradient id="mmPin" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0" stop-color="#e8a33a"/>
+                                            <stop offset="1" stop-color="#c75d3c"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M16 1.5C9.6 1.5 4.5 6.6 4.5 13c0 8.6 11.5 17.5 11.5 17.5S27.5 21.6 27.5 13C27.5 6.6 22.4 1.5 16 1.5z" fill="url(#mmPin)"/>
+                                    <g stroke="#fff8f0" fill="none" stroke-linecap="round">
+                                        <path d="M10.6 5.6v4.6M13 5.6v4.6M15.4 5.6v4.6M10.6 10.2h4.8" stroke-width="1.6"/>
+                                        <path d="M13 10.7v10.3M20.6 11.4v9.6" stroke-width="2.6"/>
+                                    </g>
+                                    <ellipse cx="20.6" cy="8.4" rx="2.9" ry="3.8" fill="#fff8f0"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-200">MealMap</h3>
+                            <p class="text-gray-400 mt-2 flex-grow">Plan meals on a drag-and-drop calendar, keep track of your pantry and get a shopping list that writes itself.</p>
+                        </div>
+                    </a>
+
+                </div>
+            </section>
+
             <!-- dApps Section -->
-            <section id="dapps">
+            <section id="dapps" class="mt-20">
                 <h2 class="text-3xl font-semibold mb-8 border-l-4 border-blue-400 pl-4">dApps</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
                     
@@ -129,161 +514,6 @@
                 </div>
             </section>
 
-            <!-- Apps Section -->
-            <section id="apps" class="mt-20">
-                <h2 class="text-3xl font-semibold mb-8 border-l-4 border-green-400 pl-4">Apps</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-                    
-                    <!-- GDS Viewer -->
-                    <a href="/BlazorApps/GDSViewer/" target="_blank" rel="noopener noreferrer" class="block group">
-                        <div class="app-card gds-viewer-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700">
-                            <div class="bg-gray-700 p-4 rounded-full mb-4">
-                                <!-- Icon -->
-                                 <img src="gds viewer icon-512.png" alt="GDS Viewer Icon" class="h-10 w-10"/>
-                            </div>
-                            <h3 class="text-xl font-semibold text-gray-200">GDS Viewer</h3>
-                            <p class="text-gray-400 mt-2 flex-grow">A viewer for GDSII layout files used in IC design.</p>
-                        </div>
-                    </a>
-
-                    <!-- Graph DB Viewer -->
-                    <a href="/BlazorApps/GraphDBViewer/" target="_blank" rel="noopener noreferrer" class="block group">
-                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-blue-500">
-                            <div class="bg-gray-700 p-4 rounded-full mb-4">
-                                <!-- Icon -->
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 64" class="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" stroke-width="2">
-                                    <g transform="scale(1.59) translate(-16.6,-8.6)">
-                                        <g transform="rotate(-5)">
-                                            <!-- Graph edges -->
-                                            <line x1="20" y1="20" x2="40" y2="12" />
-                                            <line x1="20" y1="20" x2="30" y2="40" />
-                                            <line x1="40" y1="12" x2="60" y2="22" />
-                                            <line x1="40" y1="12" x2="50" y2="36" />
-                                            <line x1="30" y1="40" x2="50" y2="36" />
-                                            <line x1="60" y1="22" x2="50" y2="36" />
-                                            
-                                            <!-- Graph nodes -->
-                                            <circle cx="20" cy="20" r="4" fill="currentColor"/>
-                                            <circle cx="40" cy="12" r="4" fill="currentColor"/>
-                                            <circle cx="30" cy="40" r="4" fill="currentColor"/>
-                                            <circle cx="50" cy="36" r="4" fill="currentColor"/>
-                                            <circle cx="60" cy="22" r="4" fill="currentColor"/>
-                                        </g>
-
-                                        <!-- Eye -->
-                                        <g transform="translate(24,24) scale(0.7)">
-                                            <path d="M22 32c4-6 11-10 15-10s11 4 15 10c-4 6-11 10-15 10S26 38 22 32z" stroke="currentColor" fill="none"/>
-                                            <circle cx="37" cy="32" r="6" fill="currentColor"/>
-                                        </g>
-                                    </g>
-                                </svg>
-                            </div>
-                            <h3 class="text-xl font-semibold text-gray-200">Graph DB Viewer</h3>
-                            <p class="text-gray-400 mt-2 flex-grow">Visualize and interact with your graph databases.</p>
-                        </div>
-                    </a>
-					
-					<!-- Mesh Optimizer -->
-                    <a href="/BlazorApps/MeshOptimizer/" target="_blank" rel="noopener noreferrer" class="block group">
-                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-blue-300">
-                            <div class="bg-gray-700 p-4 rounded-full mb-4">
-                                <!-- Icon -->
-                                <img src="meshoptimizer logo transparent.png" alt="Mesh Optimizer Icon" style="width: 40px;"/>
-                            </div>
-                            <h3 class="text-xl font-semibold text-gray-200">3D Mesh Optimizer</h3>
-                            <p class="text-gray-400 mt-2 flex-grow">Simplify 3D geometries of .obj files.</p>
-                        </div>
-                    </a>
-
-                    <!-- C# Code Diagram Generator -->
-                    <a href="https://eecs.blog/BlazorApps/CsharpCodeDiagramGenerator/" target="_blank" rel="noopener noreferrer" class="block group">
-                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-[#F25958]">
-                            <div class="bg-gray-700 p-4 rounded-full mb-4">
-                                <svg width="40" height="40" viewBox="0 0 270 270" xmlns="http://www.w3.org/2000/svg" fill="none">
-                                    <g>
-                                        <path id="svg_1" fill-opacity="0.8" fill="#f25958" d="m0,55l90,-40l0,200l-90,40l0,-200z"/>
-                                        <path id="svg_2" fill="#f27358" d="m90,15l90,40l0,200l-90,-40l0,-200z"/>
-                                        <path id="svg_3" fill-opacity="0.8" fill="#f25958" d="m180,55l90,-40l0,200l-90,40l0,-200z"/>
-                                        <text id="svg_4" font-size="90" font-weight="800" font-family="Segoe UI, Arial, sans-serif" fill="white" text-anchor="middle" dominant-baseline="middle" y="105.4" x="75.04">C#</text>
-                                        <line id="svg_5" stroke-width="10" stroke="white" y2="165" x2="135" y1="185" x1="45"/>
-                                        <line id="svg_6" stroke-width="10" stroke="white" y2="85" x2="210" y1="165" x1="135"/>
-                                        <line id="svg_7" stroke-width="10" stroke="white" y2="175" x2="225" y1="165" x1="135"/>
-                                        <circle id="svg_8" stroke-width="9" stroke="white" fill="#f25958" r="14" cy="185" cx="45"/>
-                                        <circle id="svg_9" stroke-width="9" stroke="white" fill="#f25958" r="14" cy="175" cx="225"/>
-                                        <circle id="svg_10" stroke-width="9" stroke="white" fill="#f25958" r="14" cy="165" cx="135"/>
-                                        <circle id="svg_11" stroke-width="9" stroke="white" fill="#f25958" r="14" cy="85" cx="210"/>
-                                    </g>
-                                </svg>
-                            </div>
-                            <h3 class="text-xl font-semibold text-gray-200">C# Code Diagram Generator</h3>
-                            <p class="text-gray-400 mt-2 flex-grow">Generate class, method and variable diagrams for your C# code. Visualize code structure easily.</p>
-                        </div>
-                    </a>
-
-                    <!-- Image Compare -->
-                    <a href="https://eecs.blog/BlazorApps/ImageCompare/" target="_blank" rel="noopener noreferrer" class="block group">
-                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-[#c8b560]">
-                            <div class="bg-gray-700 p-4 rounded-full mb-4">
-                                <svg width="40" height="40" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Image compare icon">
-                                    <defs>
-                                        <clipPath id="leftHalf"><rect x="0" y="0" width="24" height="48" rx="6"/></clipPath>
-                                        <clipPath id="rightHalf"><rect x="24" y="0" width="24" height="48" rx="6"/></clipPath>
-                                    </defs>
-                                    <!-- dark background for contrast -->
-                                    <rect x="0" y="0" width="48" height="48" rx="8" fill="#111827"/>
-
-                                    <!-- left image (teal) -->
-                                    <g clip-path="url(#leftHalf)">
-                                        <rect x="4" y="6" width="20" height="36" rx="4" fill="#38BDF8"/>
-                                        <path d="M8 30 L14 18 L20 30 Z" fill="white"/>
-                                        <circle cx="18" cy="12" r="2.5" fill="white"/>
-                                    </g>
-
-                                    <!-- right image (accent) -->
-                                    <g clip-path="url(#rightHalf)">
-                                        <rect x="24" y="6" width="20" height="36" rx="4" fill="#F25958"/>
-                                        <path d="M28 30 L34 18 L40 30 Z" fill="white"/>
-                                        <circle cx="38" cy="12" r="2.5" fill="white"/>
-                                    </g>
-
-                                    <!-- divider / slider -->
-                                    <rect x="22" y="6" width="4" height="36" rx="2" fill="white"/>
-                                    <circle cx="24" cy="24" r="3" fill="#111827" stroke="white" stroke-width="0.6"/>
-                                </svg>
-                            </div>
-                            <h3 class="text-xl font-semibold text-gray-200">Image Compare</h3>
-                            <p class="text-gray-400 mt-2 flex-grow">Compare images side-by-side with adjustable opacity and zoom features.</p>
-                        </div>
-                    </a>
-
-                    <!-- MealMap -->
-                    <a href="https://eecs.blog/BlazorApps/MealMap/" target="_blank" rel="noopener noreferrer" class="block group">
-                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-amber-500">
-                            <div class="bg-gray-700 p-4 rounded-full mb-4">
-                                <!-- Icon -->
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" class="h-10 w-10">
-                                    <defs>
-                                        <linearGradient id="mmPin" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#e8a33a"/>
-                                            <stop offset="1" stop-color="#c75d3c"/>
-                                        </linearGradient>
-                                    </defs>
-                                    <path d="M16 1.5C9.6 1.5 4.5 6.6 4.5 13c0 8.6 11.5 17.5 11.5 17.5S27.5 21.6 27.5 13C27.5 6.6 22.4 1.5 16 1.5z" fill="url(#mmPin)"/>
-                                    <g stroke="#fff8f0" fill="none" stroke-linecap="round">
-                                        <path d="M10.6 5.6v4.6M13 5.6v4.6M15.4 5.6v4.6M10.6 10.2h4.8" stroke-width="1.6"/>
-                                        <path d="M13 10.7v10.3M20.6 11.4v9.6" stroke-width="2.6"/>
-                                    </g>
-                                    <ellipse cx="20.6" cy="8.4" rx="2.9" ry="3.8" fill="#fff8f0"/>
-                                </svg>
-                            </div>
-                            <h3 class="text-xl font-semibold text-gray-200">MealMap</h3>
-                            <p class="text-gray-400 mt-2 flex-grow">Plan meals on a drag-and-drop calendar, keep track of your pantry and get a shopping list that writes itself.</p>
-                        </div>
-                    </a>
-
-                </div>
-            </section>
-
             <!-- Desktop Apps Section -->
             <section id="desktop-apps" class="mt-20">
                 <h2 class="text-3xl font-semibold mb-8 border-l-4 border-purple-400 pl-4">Desktop Apps</h2>
@@ -330,6 +560,26 @@
                             </div>
                             <h3 class="text-xl font-semibold text-gray-200">Lab Equipment Controller</h3>
                             <p class="text-gray-400 mt-2 flex-grow">Discover and control oscilloscopes, function generators and multimeters over Ethernet or RS-232 with SCPI. Consoles, scripting and waveform capture.</p>
+                        </div>
+                    </a>
+
+                </div>
+            </section>
+
+            <!-- Games Section -->
+            <section id="games" class="mt-20">
+                <h2 class="text-3xl font-semibold mb-8 border-l-4 border-orange-400 pl-4">Games</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+
+                    <!-- Trace Runner -->
+                    <a href="https://tracerun.io/" target="_blank" rel="noopener noreferrer" class="block group">
+                        <div class="app-card bg-gray-800 rounded-xl p-6 h-full flex flex-col items-center text-center border-2 border-gray-700 hover:border-pink-500">
+                            <div class="bg-gray-700 p-3 rounded-full mb-4">
+                                <!-- Icon -->
+                                <img src="trace runner favicon.svg" alt="Trace Runner Icon" class="h-12 w-12 rounded-lg"/>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-200">Trace Runner</h3>
+                            <p class="text-gray-400 mt-2 flex-grow">An arcade driving game in the style of an 80s synthwave music video. Race down an endless neon highway, the traces of a PCB or inside a silicon chip, alone or in multiplayer.</p>
                         </div>
                     </a>
 
@@ -500,7 +750,7 @@
                 </p>
                 <p class="text-gray-400 leading-relaxed mt-4">
                     Most of the applications are Blazor WebAssembly PWA(progressive web apps) that you can download/install so you can use them offline.
-                    A few are plain JavaScript web apps, and DiskPartUI and Lab Equipment Controller are native Windows desktop apps you can download from GitHub.
+                    A few are plain JavaScript web apps, and DiskPartUI and Lab Equipment Controller are native Windows desktop apps you can download from GitHub. Trace Runner is a browser game.
                 </p>
                 <p class="text-gray-400 leading-relaxed mt-4">
                     For more details, see <a href="https://eecs.blog/decent-apps/" class="text-blue-400 underline hover:text-blue-300" target="_blank" rel="noopener">this blog post about Decent Apps</a>
@@ -515,6 +765,84 @@
         </footer>
 
     </div>
+
+    <!-- Section timeline -->
+    <nav class="section-nav" aria-label="Page sections">
+        <ol>
+            <li aria-hidden="true" class="section-nav-track"></li>
+            <li aria-hidden="true" class="section-nav-fill"></li>
+        </ol>
+    </nav>
+    <script>
+        (function () {
+            const nav = document.querySelector('.section-nav');
+            const list = nav.querySelector('ol');
+            const fill = nav.querySelector('.section-nav-fill');
+            const sections = Array.from(document.querySelectorAll('section[id]')).filter(s => s.querySelector('h2'));
+            const STEP = 36; //Matches the link height in the CSS.
+
+            const links = sections.map(section => {
+                const h2 = section.querySelector('h2');
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = '#' + section.id;
+                //Each dot takes the colour of its section's heading bar.
+                a.style.setProperty('--dot', getComputedStyle(h2).borderLeftColor);
+                a.innerHTML = '<span class="section-nav-label"></span><span class="section-nav-dot"></span>';
+                a.firstChild.textContent = h2.textContent.trim();
+                li.appendChild(a);
+                list.appendChild(li);
+                return a;
+            });
+
+            let lastActive = -1;
+            let announceTimer = 0;
+
+            function update() {
+                //A section counts as current once its top passes 40% of the way down the screen.
+                const line = window.innerHeight * 0.4;
+                const tops = sections.map(s => s.getBoundingClientRect().top);
+                let active = 0;
+                tops.forEach((top, i) => { if (top <= line) active = i; });
+
+                //How far through the current section we are, so the fill creeps toward the next dot.
+                let progress = 0;
+                if (active < sections.length - 1) {
+                    const span = tops[active + 1] - tops[active];
+                    progress = Math.min(Math.max((line - tops[active]) / span, 0), 1);
+                }
+                //The last sections may be too short to ever reach the line, so the bottom of the page wins.
+                const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+                if (atBottom) { active = sections.length - 1; progress = 0; }
+
+                fill.style.height = ((active + progress) * STEP) + 'px';
+                if (active !== lastActive) {
+                    //Skip the announcement on first load; the header already says where you are.
+                    if (lastActive !== -1) {
+                        nav.classList.add('is-announcing');
+                        clearTimeout(announceTimer);
+                        announceTimer = setTimeout(() => nav.classList.remove('is-announcing'), 1500);
+                    }
+                    lastActive = active;
+                }
+                links.forEach((a, i) => {
+                    a.classList.toggle('is-active', i === active);
+                    a.classList.toggle('is-passed', i < active);
+                    if (i === active) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+                });
+            }
+
+            let queued = false;
+            function schedule() {
+                if (queued) return;
+                queued = true;
+                requestAnimationFrame(() => { queued = false; update(); });
+            }
+            window.addEventListener('scroll', schedule, { passive: true });
+            window.addEventListener('resize', schedule);
+            update();
+        })();
+    </script>
 
 </body>
 </html>
